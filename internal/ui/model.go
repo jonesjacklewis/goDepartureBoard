@@ -19,15 +19,16 @@ var (
 )
 
 type Model struct {
-	loading    bool
-	crs        string
-	updated    time.Time
-	err        error
-	client     *rail.Client
-	departures []rail.Departure
+	loading     bool
+	crs         string
+	stationName string // from the API, e.g. "Rhyl"; empty until the first board arrives
+	updated     time.Time
+	err         error
+	client      *rail.Client
+	departures  []rail.Departure
 }
 
-type boardMsg struct{ departures []rail.Departure }
+type boardMsg struct{ board rail.Board }
 type errMsg struct{ err error }
 type tickMsg time.Time
 
@@ -43,7 +44,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case boardMsg:
-		m.departures = msg.departures
+		m.departures = msg.board.Departures
+		if msg.board.StationName != "" {
+			m.stationName = msg.board.StationName
+		}
 		m.err = nil
 		m.loading = false
 		m.updated = time.Now()
@@ -74,7 +78,7 @@ func (m Model) View() tea.View {
 	} else {
 		fmt.Fprintf(&b, "Updated at: %s\n", m.updated.Format("15:04:05"))
 	}
-	fmt.Fprintf(&b, "Station: %s\n\n", m.crs)
+	fmt.Fprintf(&b, "Station: %s\n\n", m.stationLabel())
 
 	switch {
 	case m.loading && len(m.departures) > 0:
@@ -98,13 +102,23 @@ func (m Model) View() tea.View {
 	return tea.NewView(b.String())
 }
 
+// stationLabel is how the station appears in the header: "Rhyl (RHL)" once
+// the API has given its name, or just "RHL" before that.
+func (m Model) stationLabel() string {
+	code := strings.ToUpper(m.crs)
+	if m.stationName == "" {
+		return code
+	}
+	return fmt.Sprintf("%s (%s)", m.stationName, code)
+}
+
 func (m Model) fetch() tea.Cmd {
 	return func() tea.Msg {
-		departures, err := m.client.FetchBoard(context.Background(), m.crs)
+		board, err := m.client.FetchBoard(context.Background(), m.crs)
 		if err != nil {
 			return errMsg{err}
 		}
-		return boardMsg{departures}
+		return boardMsg{board}
 	}
 }
 

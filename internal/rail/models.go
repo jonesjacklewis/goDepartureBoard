@@ -62,6 +62,11 @@ type Departure struct {
 	Reason      string
 }
 
+type Board struct {
+	StationName string
+	Departures  []Departure
+}
+
 func (d Departure) String() string {
 	return fmt.Sprintf("%-5s  %-25s  %-9s  %-9s  %3s", d.Scheduled, d.Destination, d.Expected, d.Platform, d.Reason)
 }

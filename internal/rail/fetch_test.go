@@ -50,10 +50,14 @@ func TestNewClientSetsATimeout(t *testing.T) {
 func TestFetchBoardReturnsDepartures(t *testing.T) {
 	client, _ := fakeAPI(t, serveFile(t, "rhl.json"))
 
-	departures, err := client.FetchBoard(context.Background(), "RHL")
+	board, err := client.FetchBoard(context.Background(), "RHL")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	if board.StationName != "Rhyl" {
+		t.Errorf("station name = %q, want %q", board.StationName, "Rhyl")
+	}
+	departures := board.Departures
 	if len(departures) != 10 {
 		t.Fatalf("got %d departures, want 10", len(departures))
 	}

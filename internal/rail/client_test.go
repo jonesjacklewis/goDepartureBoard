@@ -1,6 +1,7 @@
 package rail
 
 import (
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -13,10 +14,16 @@ func TestParseBoard(t *testing.T) {
 		t.Fatalf("reading test data: %v", err)
 	}
 
-	departures, err := parseBoard(data)
+	board, err := parseBoard(data)
 	if err != nil {
 		t.Fatalf("parsing board: %v", err)
 	}
+
+	if board.StationName != "Rhyl" {
+		t.Errorf("station name = %q, want %q", board.StationName, "Rhyl")
+	}
+
+	departures := board.Departures
 
 	if len(departures) == 0 {
 		t.Fatalf("expected departures, got none")
@@ -31,8 +38,8 @@ func TestParseBoard(t *testing.T) {
 		first.Destination != "Holyhead" || first.Platform != "2" || first.Cancelled {
 		t.Errorf("first departure = %+v", first)
 	}
-	if !strings.Contains(first.Reason, "signalling") {
-		t.Errorf("reason = %q", first.Reason)
+	if first.Reason != "signalling staff being unavailable" {
+		t.Errorf("reason = %q, want %q", first.Reason, "signalling staff being unavailable")
 	}
 }
 
@@ -56,7 +63,7 @@ func TestParseBoardCases(t *testing.T) {
 			want: []Departure{{
 				Scheduled: "10:00", Expected: "Cancelled", Destination: "Bangor", Platform: "1",
 				Cancelled: true,
-				Reason:    "This train has been cancelled because of a fault on this train",
+				Reason:    "a fault on this train",
 			}},
 		},
 		{
@@ -69,7 +76,7 @@ func TestParseBoardCases(t *testing.T) {
 			}]}`,
 			want: []Departure{{
 				Scheduled: "10:00", Expected: "10:12", Destination: "Bangor", Platform: "1",
-				Reason: "This train has been delayed by a fault on this train",
+				Reason: "a fault on this train",
 			}},
 		},
 		{
@@ -161,10 +168,11 @@ func TestParseBoardCases(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := parseBoard([]byte(tc.json))
+			board, err := parseBoard([]byte(tc.json))
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
+			got := board.Departures
 			if len(got) != len(tc.want) {
 				t.Fatalf("got %d departures, want %d: %+v", len(got), len(tc.want), got)
 			}
@@ -196,5 +204,80 @@ func TestParseBoardRejectsBadJSON(t *testing.T) {
 				t.Errorf("error should say where it came from, got %q", err)
 			}
 		})
+	}
+}
+
+// The API starts almost every reason with the same few words. Only the useful
+// part should be kept, so it fits on the board.
+func TestParseBoardShortensReasons(t *testing.T) {
+	tests := []struct {
+		name      string
+		cancelled bool
+		reason    string
+		want      string
+	}{
+		{"service delayed", false,
+			"This service has been delayed by signalling staff being unavailable",
+			"signalling staff being unavailable"},
+		{"train delayed", false,
+			"This train has been delayed by a fault on this train",
+			"a fault on this train"},
+		{"service cancelled", true,
+			"This service has been cancelled because of a shortage of train crew",
+			"a shortage of train crew"},
+		{"train cancelled", true,
+			"This train has been cancelled because of a broken down train",
+			"a broken down train"},
+		{"different wording is left alone", false,
+			"Delays are expected because of a late running freight train",
+			"Delays are expected because of a late running freight train"},
+		{"only removed from the start", false,
+			"Signalling problems: this service has been delayed by signalling problems",
+			"Signalling problems: this service has been delayed by signalling problems"},
+		{"no reason", false, "", ""},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			field := "delayReason"
+			if tc.cancelled {
+				field = "cancelReason"
+			}
+			service := map[string]any{
+				"std": "10:00", "etd": "10:12", "isCancelled": tc.cancelled,
+				field:         tc.reason,
+				"destination": []map[string]string{{"locationName": "Bangor"}},
+			}
+			data, err := json.Marshal(map[string]any{"trainServices": []any{service}})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			board, err := parseBoard(data)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got := board.Departures[0].Reason; got != tc.want {
+				t.Errorf("reason = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseBoardStationName(t *testing.T) {
+	board, err := parseBoard([]byte(`{"locationName": "Bangor (Gwynedd)", "crs": "BNG"}`))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if board.StationName != "Bangor (Gwynedd)" {
+		t.Errorf("station name = %q, want %q", board.StationName, "Bangor (Gwynedd)")
+	}
+
+	board, err = parseBoard([]byte(`{}`))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if board.StationName != "" {
+		t.Errorf("station name = %q, want empty when the API doesn't give one", board.StationName)
 	}
 }
