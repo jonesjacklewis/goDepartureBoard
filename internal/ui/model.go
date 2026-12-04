@@ -8,7 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/jonesjacklewis/goDeparturesBoard/internal/rail"
+	"github.com/jonesjacklewis/goDepartureBoard/internal/rail"
 )
 
 // Standard terminal colours, so they suit whatever colour scheme the terminal uses.

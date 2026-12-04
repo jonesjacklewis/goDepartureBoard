@@ -9,8 +9,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/joho/godotenv"
-	"github.com/jonesjacklewis/goDeparturesBoard/internal/rail"
-	"github.com/jonesjacklewis/goDeparturesBoard/internal/ui"
+	"github.com/jonesjacklewis/goDepartureBoard/internal/rail"
+	"github.com/jonesjacklewis/goDepartureBoard/internal/ui"
 )
 
 const baseURL = "https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120/GetDepartureBoard"

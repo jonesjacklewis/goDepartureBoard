@@ -1,4 +1,4 @@
-module github.com/jonesjacklewis/goDeparturesBoard
+module github.com/jonesjacklewis/goDepartureBoard
 
 go 1.26.0
 

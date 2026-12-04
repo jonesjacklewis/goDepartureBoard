@@ -57,7 +57,7 @@ cp .env.example .env    # then add your key to .env
 ## Installation
 
 ```sh
-go install github.com/jonesjacklewis/goDeparturesBoard/cmd/departures@latest
+go install github.com/jonesjacklewis/goDepartureBoard/cmd/departures@latest
 ```
 
 That gives you the `departures` command.
