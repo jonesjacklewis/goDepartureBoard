@@ -3,28 +3,35 @@
 Live UK train departures in your terminal, written in Go.
 
 ```
- Rhyl (RHL)                                     Updated 08:42:10
- ──────────────────────────────────────────────────────────────
- 08:45  Holyhead             Plat 2   On time
- 08:51  Manchester Airport   Plat 1   Exp 08:58
- 09:02  Llandudno            Plat 2   On time
- 09:10  Cardiff Central      Plat 1   Cancelled
+== Departures ==
+Updated at: 13:02:52
+
+
+Station: RHL
+
+Sched  Dest                       Expct      Pltfrm     Rsn
+12:54  Holyhead                   13:16      2          This service has been delayed by signalling staff being unavailable
+13:04  Liverpool Lime Street      On time    1
+13:08  Llandudno                  13:22      2          This service has been delayed by the train departing late to maintain customer connections
+13:11  Manchester Airport         On time    1
 ```
 
-> Work in progress.
+> Work in progress: the board works, and the next steps are listed below.
 
 ## Features
 
 - The next departures from any National Rail station, by its three-letter code
-- Time, destination, platform and status for each train
-- Refreshes automatically every 30 seconds
+- For each train: scheduled time, destination, expected time (or "On time", "Delayed" or "Cancelled"), platform, and the reason for any delay or cancellation
+- Trains that split show both destinations, such as "Llandudno & Holyhead"
+- Refreshes automatically every 30 seconds, or straight away with `r`
 
 Coming next:
 
-- Delays highlighted in amber and cancellations in red
-- Filtering by destination
-- Switching between saved stations
-- Keeping the last board on screen, marked as out of date, if the network drops
+- Keeping the last board on screen during a refresh, or if a refresh fails
+- Delays in amber, cancellations in red and on-time trains in green
+- Shorter delay reasons, without the repeated "This service has been delayed by…"
+- The station's name as well as its code, such as "Rhyl (RHL)"
+- Showing only trains to one destination, with `--to`
 
 ## Requirements
 
@@ -42,7 +49,15 @@ Coming next:
 export RAILDATA_API_KEY="your consumer key"
 ```
 
-Add that line to your `~/.zshrc` (or your shell's equivalent) to keep it between sessions. Never commit the key to a repository.
+Add that line to your `~/.zshrc` (or your shell's equivalent) to keep it between sessions.
+
+When working on the project itself, you can put the key in a `.env` file in the project folder instead, which is loaded automatically:
+
+```sh
+cp .env.example .env    # then add your key to .env
+```
+
+`.env` is in `.gitignore`. A variable set in your shell takes priority over `.env`. Never commit the key to a repository.
 
 ## Installation
 
@@ -63,7 +78,9 @@ Station codes are the three-letter CRS codes used across National Rail, such as 
 | Key | Action |
 |:---|:---|
 | `r` | Refresh now |
-| `q` | Quit |
+| `q` or `Ctrl+C` | Quit |
+
+The station code isn't case-sensitive, so `departures rhl` works too. An invalid code, a missing API key or a problem reaching the API is reported with a clear message.
 
 ## How it works
 
@@ -75,14 +92,17 @@ internal/rail/       calls the Live Departure Board API and parses the response
 internal/ui/         the Bubble Tea model: Init, Update and View
 ```
 
-`internal/rail` has no terminal code in it, so it's tested against saved API responses without touching the network.
+`internal/rail` has no terminal code in it, so it's tested without touching the network: against a saved real response from Rhyl, small hand-written responses for cases like cancellations and splitting trains, and a fake API server (with `net/http/httptest`) for requests, HTTP errors, timeouts and invalid station codes.
 
 ## Development
 
 ```sh
+cp .env.example .env    # add your API key
 go test ./...
 go run ./cmd/departures RHL
 ```
+
+The tests don't need an API key.
 
 ## Data
 
