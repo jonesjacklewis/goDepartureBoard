@@ -108,7 +108,7 @@ Train times come from Darwin, National Rail's real-time train information system
 
 ## Licence
 
-MIT
+[MIT](LICENSE)
 
 ---
 
