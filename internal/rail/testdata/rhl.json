@@ -1,0 +1,342 @@
+{
+    "trainServices": [
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Cardiff Central",
+                    "crs": "CDF",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Holyhead",
+                    "crs": "HHD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW200400",
+            "std": "12:54",
+            "etd": "13:16",
+            "platform": "2",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 2,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "delayReason": "This service has been delayed by signalling staff being unavailable",
+            "serviceID": "11340485RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Llandudno",
+                    "crs": "LLD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Liverpool Lime Street",
+                    "crs": "LIV",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW408900",
+            "std": "13:04",
+            "etd": "On time",
+            "platform": "1",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 2,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "serviceID": "11340320RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Liverpool Lime Street",
+                    "crs": "LIV",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Llandudno",
+                    "crs": "LLD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW407000",
+            "std": "13:08",
+            "etd": "13:22",
+            "platform": "2",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 2,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "delayReason": "This service has been delayed by the train departing late to maintain customer connections",
+            "serviceID": "11340263RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Holyhead",
+                    "crs": "HHD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Manchester Airport",
+                    "crs": "MIA",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW402100",
+            "std": "13:11",
+            "etd": "On time",
+            "platform": "1",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 3,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "serviceID": "11340332RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Manchester Airport",
+                    "crs": "MIA",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Holyhead",
+                    "crs": "HHD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW401400",
+            "std": "13:27",
+            "etd": "13:32",
+            "platform": "2",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 3,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "delayReason": "This service has been delayed by the train departing late to maintain customer connections",
+            "serviceID": "11340292RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Holyhead",
+                    "crs": "HHD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Cardiff Central",
+                    "crs": "CDF",
+                    "via": "via Shrewsbury",
+                    "assocIsCancelled": false
+                }
+            ],
+            "std": "13:42",
+            "etd": "On time",
+            "platform": "1",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 3,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "serviceID": "11340463RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Holyhead",
+                    "crs": "HHD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "London Euston",
+                    "crs": "EUS",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "VT474000",
+            "std": "13:52",
+            "etd": "On time",
+            "platform": "1",
+            "operator": "Avanti West Coast",
+            "operatorCode": "VT",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 5,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "serviceID": "11355414RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Birmingham New Street",
+                    "crs": "BHM",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Llandudno Junction",
+                    "crs": "LLJ",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW305400",
+            "std": "13:58",
+            "etd": "14:02",
+            "platform": "2",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 4,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "delayReason": "This service has been delayed by the train departing late to maintain customer connections",
+            "serviceID": "11340273RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Llandudno",
+                    "crs": "LLD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Liverpool Lime Street",
+                    "crs": "LIV",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW409000",
+            "std": "14:04",
+            "etd": "On time",
+            "platform": "1",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 2,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "serviceID": "11340321RHYL____"
+        },
+        {
+            "futureCancellation": false,
+            "futureDelay": false,
+            "origin": [
+                {
+                    "locationName": "Liverpool Lime Street",
+                    "crs": "LIV",
+                    "assocIsCancelled": false
+                }
+            ],
+            "destination": [
+                {
+                    "locationName": "Llandudno",
+                    "crs": "LLD",
+                    "assocIsCancelled": false
+                }
+            ],
+            "rsid": "AW407100",
+            "std": "14:08",
+            "etd": "On time",
+            "platform": "2",
+            "operator": "Transport for Wales",
+            "operatorCode": "AW",
+            "isCircularRoute": false,
+            "isCancelled": false,
+            "filterLocationCancelled": false,
+            "serviceType": "train",
+            "length": 2,
+            "detachFront": false,
+            "isReverseFormation": false,
+            "serviceID": "11340264RHYL____"
+        }
+    ],
+    "generatedAt": "2026-12-04T13:02:52.9620553+00:00",
+    "locationName": "Rhyl",
+    "crs": "RHL",
+    "filterType": "to",
+    "nrccMessages": [
+        {
+            "Value": "Trains between Birmingham New Street and Shrewsbury may be cancelled or&nbsp;delayed by up to 20 minutes. Latest information can be found in the Disruptions area of the <a href=\"https://www.nationalrail.co.uk/disruptions/wellington-20261204/\">National Rail website</a>."
+        }
+    ],
+    "platformAvailable": true,
+    "areServicesAvailable": true,
+    "Xmlns": {
+        "Count": 8
+    }
+}
