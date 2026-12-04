@@ -7,7 +7,15 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/jonesjacklewis/goDeparturesBoard/internal/rail"
+)
+
+// Standard terminal colours, so they suit whatever colour scheme the terminal uses.
+var (
+	greenStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
+	amberStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("3"))
+	redStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 )
 
 type Model struct {
@@ -79,7 +87,7 @@ func (m Model) View() tea.View {
 	case len(m.departures) > 0:
 		fmt.Fprintf(&b, "%-5s  %-25s  %-9s  %-9s  %3s\n", "Sched", "Dest", "Expct", "Pltfrm", "Rsn")
 		for _, d := range m.departures {
-			b.WriteString(d.String() + "\n")
+			b.WriteString(renderRow(d) + "\n")
 		}
 	case m.loading:
 		b.WriteString("Loading…\n")
@@ -102,4 +110,26 @@ func (m Model) fetch() tea.Cmd {
 
 func (m Model) tick() tea.Cmd {
 	return tea.Tick(30*time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
+}
+
+// getColour picks the colour for a departure's expected time:
+// red if cancelled, green if on time, amber otherwise (late or "Delayed").
+func getColour(d rail.Departure) lipgloss.Style {
+	if d.Cancelled {
+		return redStyle
+	}
+
+	if strings.ToLower(d.Expected) == "on time" {
+		return greenStyle
+	}
+
+	return amberStyle
+}
+
+// renderRow formats one line of the board, with the expected time coloured.
+// The expected time is padded before it's coloured: colour codes are invisible,
+// but they'd otherwise count towards the padding and push the columns out of line.
+func renderRow(d rail.Departure) string {
+	expected := getColour(d).Render(fmt.Sprintf("%-9s", d.Expected))
+	return fmt.Sprintf("%-5s  %-25s  %s  %-9s  %3s", d.Scheduled, d.Destination, expected, d.Platform, d.Reason)
 }

@@ -1,6 +1,8 @@
 package rail
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type xmlns struct {
 	Count int `json:"Count"`
