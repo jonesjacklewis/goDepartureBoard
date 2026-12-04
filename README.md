@@ -39,7 +39,7 @@ Coming next:
 4. Make it available to the app as an environment variable:
 
 ```sh
-export RDM_API_KEY="your consumer key"
+export RAILDATA_API_KEY="your consumer key"
 ```
 
 Add that line to your `~/.zshrc` (or your shell's equivalent) to keep it between sessions. Never commit the key to a repository.
@@ -70,7 +70,7 @@ Station codes are the three-letter CRS codes used across National Rail, such as 
 The app is built with [Bubble Tea](https://github.com/charmbracelet/bubbletea) v2, which follows the Elm architecture: every event (a key press, a timer tick, a response from the API) becomes a message, `Update` turns the current state and that message into a new state, and `View` draws it. Fetching departures runs as a command in the background, so the interface never freezes while it waits for the network.
 
 ```
-cmd/departures/      entry point: reads flags and RDM_API_KEY, starts the app
+cmd/departures/      entry point: reads flags and RAILDATA_API_KEY, starts the app
 internal/rail/       calls the Live Departure Board API and parses the response
 internal/ui/         the Bubble Tea model: Init, Update and View
 ```
