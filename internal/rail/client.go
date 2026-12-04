@@ -1,10 +1,71 @@
 package rail
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"strings"
+	"time"
 )
+
+type Client struct {
+	BaseURL    string
+	APIKey     string
+	HTTPClient *http.Client
+}
+
+func NewClient(baseURL, apiKey string) *Client {
+	return &Client{BaseURL: baseURL, APIKey: apiKey,
+		HTTPClient: &http.Client{Timeout: 10 * time.Second}}
+}
+
+func (c *Client) FetchBoard(ctx context.Context, crs string) ([]Departure, error) {
+
+	if len(crs) != 3 {
+		return nil, fmt.Errorf("invalid CRS code: %s", crs)
+	}
+
+	// make sure all chars in crs are alphabetic
+
+	for _, r := range crs {
+		if !('A' <= r && r <= 'Z' || 'a' <= r && r <= 'z') {
+			return nil, fmt.Errorf("invalid CRS code: %s", crs)
+		}
+	}
+
+	crs = strings.ToUpper(crs)
+
+	url := fmt.Sprintf("%s/%s", c.BaseURL, crs)
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+
+	if err != nil {
+		return nil, fmt.Errorf("creating request: %w", err)
+	}
+
+	req.Header.Set("x-apikey", c.APIKey)
+
+	resp, err := c.HTTPClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("performing request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unexpected status code: %s", resp.Status)
+	}
+
+	data, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return nil, fmt.Errorf("reading response body: %w", err)
+	}
+
+	return parseBoard(data)
+
+}
 
 func parseBoard(data []byte) ([]Departure, error) {
 	var board boardResponse
