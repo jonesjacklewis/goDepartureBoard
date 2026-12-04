@@ -3,6 +3,7 @@ package ui
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -57,33 +58,36 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
+	var b strings.Builder
 
-	if m.loading {
-		return tea.NewView("Loading...")
+	b.WriteString("== Departures ==\n")
+	if m.updated.IsZero() {
+		b.WriteString("Updated at: -\n")
+	} else {
+		fmt.Fprintf(&b, "Updated at: %s\n", m.updated.Format("15:04:05"))
+	}
+	fmt.Fprintf(&b, "Station: %s\n\n", m.crs)
+
+	switch {
+	case m.loading && len(m.departures) > 0:
+		b.WriteString("Refreshing…\n\n")
+	case m.err != nil:
+		fmt.Fprintf(&b, "⚠ Couldn't get departures: %v\n\n", m.err)
 	}
 
-	if m.err != nil {
-		return tea.NewView("Error: " + m.err.Error())
+	switch {
+	case len(m.departures) > 0:
+		fmt.Fprintf(&b, "%-5s  %-25s  %-9s  %-9s  %3s\n", "Sched", "Dest", "Expct", "Pltfrm", "Rsn")
+		for _, d := range m.departures {
+			b.WriteString(d.String() + "\n")
+		}
+	case m.loading:
+		b.WriteString("Loading…\n")
+	case m.err == nil:
+		b.WriteString("No departures found\n")
 	}
 
-	if len(m.departures) == 0 {
-		return tea.NewView("No departures found")
-	}
-
-	view := "== Departures ==\n"
-
-	view += fmt.Sprintf("Updated at: %s\n\n", m.updated.Format("15:04:05"))
-	view += "\n"
-
-	view += fmt.Sprintf("Station: %s\n\n", m.crs)
-
-	view += fmt.Sprintf("%-5s  %-25s  %-9s  %-9s  %3s", "Sched", "Dest", "Expct", "Pltfrm", "Rsn") + "\n"
-
-	for _, d := range m.departures {
-		view += d.String() + "\n"
-	}
-
-	return tea.NewView(view)
+	return tea.NewView(b.String())
 }
 
 func (m Model) fetch() tea.Cmd {
