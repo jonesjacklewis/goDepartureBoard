@@ -50,7 +50,7 @@ func TestNewClientSetsATimeout(t *testing.T) {
 func TestFetchBoardReturnsDepartures(t *testing.T) {
 	client, _ := fakeAPI(t, serveFile(t, "rhl.json"))
 
-	board, err := client.FetchBoard(context.Background(), "RHL")
+	board, err := client.FetchBoard(context.Background(), "RHL", "")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -73,7 +73,7 @@ func TestFetchBoardSendsTheRightRequest(t *testing.T) {
 		w.Write([]byte(`{}`))
 	})
 
-	if _, err := client.FetchBoard(context.Background(), "RHL"); err != nil {
+	if _, err := client.FetchBoard(context.Background(), "RHL", ""); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if gotMethod != http.MethodGet {
@@ -94,7 +94,7 @@ func TestFetchBoardUppercasesTheStationCode(t *testing.T) {
 		w.Write([]byte(`{}`))
 	})
 
-	if _, err := client.FetchBoard(context.Background(), "rhl"); err != nil {
+	if _, err := client.FetchBoard(context.Background(), "rhl", ""); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if gotPath != "/RHL" {
@@ -109,7 +109,7 @@ func TestFetchBoardRejectsInvalidStationCodes(t *testing.T) {
 		t.Run(strconv.Quote(code), func(t *testing.T) {
 			client, calls := fakeAPI(t, serveFile(t, "rhl.json"))
 
-			if _, err := client.FetchBoard(context.Background(), code); err == nil {
+			if _, err := client.FetchBoard(context.Background(), code, ""); err == nil {
 				t.Fatalf("expected an error for %q", code)
 			}
 			if n := calls.Load(); n != 0 {
@@ -135,7 +135,7 @@ func TestFetchBoardReportsHTTPErrors(t *testing.T) {
 				http.Error(w, "nope", status)
 			})
 
-			_, err := client.FetchBoard(context.Background(), "RHL")
+			_, err := client.FetchBoard(context.Background(), "RHL", "")
 			if err == nil {
 				t.Fatal("expected an error")
 			}
@@ -151,7 +151,7 @@ func TestFetchBoardReportsBadJSON(t *testing.T) {
 		w.Write([]byte(`<html>Service temporarily unavailable</html>`))
 	})
 
-	if _, err := client.FetchBoard(context.Background(), "RHL"); err == nil {
+	if _, err := client.FetchBoard(context.Background(), "RHL", ""); err == nil {
 		t.Fatal("expected an error for a response that isn't JSON")
 	}
 }
@@ -166,7 +166,7 @@ func TestFetchBoardGivesUpOnASlowServer(t *testing.T) {
 	client.HTTPClient.Timeout = 100 * time.Millisecond
 
 	start := time.Now()
-	_, err := client.FetchBoard(context.Background(), "RHL")
+	_, err := client.FetchBoard(context.Background(), "RHL", "")
 	if err == nil {
 		t.Fatal("expected a timeout error")
 	}
@@ -187,11 +187,82 @@ func TestFetchBoardStopsWhenTheContextIsCancelled(t *testing.T) {
 	defer cancel()
 
 	start := time.Now()
-	_, err := client.FetchBoard(ctx, "RHL")
+	_, err := client.FetchBoard(ctx, "RHL", "")
 	if err == nil {
 		t.Fatal("expected an error once the context was cancelled")
 	}
 	if elapsed := time.Since(start); elapsed > 2*time.Second {
 		t.Errorf("took %v; cancelling the context didn't stop the request", elapsed)
+	}
+}
+
+func TestFetchBoardWithoutAFilterSendsNoQuery(t *testing.T) {
+	var gotQuery string
+	client, _ := fakeAPI(t, func(w http.ResponseWriter, r *http.Request) {
+		gotQuery = r.URL.RawQuery
+		w.Write([]byte(`{}`))
+	})
+
+	if _, err := client.FetchBoard(context.Background(), "RHL", ""); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if gotQuery != "" {
+		t.Errorf("query = %q, want none", gotQuery)
+	}
+}
+
+func TestFetchBoardAsksTheAPIToFilter(t *testing.T) {
+	var gotPath, gotFilterCrs, gotFilterType string
+	client, _ := fakeAPI(t, func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		gotFilterCrs = r.URL.Query().Get("filterCrs")
+		gotFilterType = r.URL.Query().Get("filterType")
+		w.Write([]byte(`{}`))
+	})
+
+	if _, err := client.FetchBoard(context.Background(), "rhl", "bng"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if gotPath != "/RHL" {
+		t.Errorf("path = %q, want /RHL", gotPath)
+	}
+	if gotFilterCrs != "BNG" {
+		t.Errorf("filterCrs = %q, want BNG", gotFilterCrs)
+	}
+	if gotFilterType != "to" {
+		t.Errorf("filterType = %q, want to", gotFilterType)
+	}
+}
+
+func TestFetchBoardRejectsAnInvalidFilter(t *testing.T) {
+	for _, code := range []string{"Bangor", "B", "BN1", "../"} {
+		t.Run(strconv.Quote(code), func(t *testing.T) {
+			client, calls := fakeAPI(t, serveFile(t, "rhl.json"))
+
+			_, err := client.FetchBoard(context.Background(), "RHL", code)
+			if err == nil {
+				t.Fatalf("expected an error for --to %q", code)
+			}
+			if !strings.Contains(err.Error(), "--to") {
+				t.Errorf("error should say it's about --to, got %q", err)
+			}
+			if n := calls.Load(); n != 0 {
+				t.Errorf("made %d request(s); an invalid filter shouldn't reach the API", n)
+			}
+		})
+	}
+}
+
+func TestNormaliseCRS(t *testing.T) {
+	for input, want := range map[string]string{"RHL": "RHL", "rhl": "RHL", "BnG": "BNG"} {
+		got, err := NormaliseCRS(input)
+		if err != nil || got != want {
+			t.Errorf("NormaliseCRS(%q) = %q, %v; want %q", input, got, err, want)
+		}
+	}
+	for _, bad := range []string{"", "RH", "RHYL", "R1L", " RH", "ÅRH"} {
+		if got, err := NormaliseCRS(bad); err == nil {
+			t.Errorf("NormaliseCRS(%q) = %q, want an error", bad, got)
+		}
 	}
 }

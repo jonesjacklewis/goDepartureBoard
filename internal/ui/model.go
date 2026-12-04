@@ -26,14 +26,15 @@ type Model struct {
 	err         error
 	client      *rail.Client
 	departures  []rail.Departure
+	to          string
 }
 
 type boardMsg struct{ board rail.Board }
 type errMsg struct{ err error }
 type tickMsg time.Time
 
-func New(client *rail.Client, crs string) Model {
-	return Model{client: client, crs: crs, loading: true}
+func New(client *rail.Client, crs string, to string) Model {
+	return Model{client: client, crs: crs, to: to, loading: true}
 }
 
 func (m Model) Init() tea.Cmd {
@@ -103,18 +104,22 @@ func (m Model) View() tea.View {
 }
 
 // stationLabel is how the station appears in the header: "Rhyl (RHL)" once
-// the API has given its name, or just "RHL" before that.
+// the API has given its name, or just "RHL" before that, followed by the
+// --to filter if there is one: "Rhyl (RHL) · calling at BNG".
 func (m Model) stationLabel() string {
-	code := strings.ToUpper(m.crs)
-	if m.stationName == "" {
-		return code
+	label := strings.ToUpper(m.crs)
+	if m.stationName != "" {
+		label = fmt.Sprintf("%s (%s)", m.stationName, label)
 	}
-	return fmt.Sprintf("%s (%s)", m.stationName, code)
+	if m.to != "" {
+		label += " · calling at " + strings.ToUpper(m.to)
+	}
+	return label
 }
 
 func (m Model) fetch() tea.Cmd {
 	return func() tea.Msg {
-		board, err := m.client.FetchBoard(context.Background(), m.crs)
+		board, err := m.client.FetchBoard(context.Background(), m.crs, m.to)
 		if err != nil {
 			return errMsg{err}
 		}

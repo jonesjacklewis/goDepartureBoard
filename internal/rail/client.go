@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -21,25 +22,44 @@ func NewClient(baseURL, apiKey string) *Client {
 		HTTPClient: &http.Client{Timeout: 10 * time.Second}}
 }
 
-func (c *Client) FetchBoard(ctx context.Context, crs string) (Board, error) {
-
-	if len(crs) != 3 {
-		return Board{}, fmt.Errorf("invalid CRS code: %s", crs)
+// NormaliseCRS checks that code is a three-letter station (CRS) code, and
+// returns it in capitals: "rhl" becomes "RHL".
+func NormaliseCRS(code string) (string, error) {
+	if len(code) != 3 {
+		return "", fmt.Errorf("invalid CRS code %q: it should be three letters, like RHL", code)
 	}
-
-	// make sure all chars in crs are alphabetic
-
-	for _, r := range crs {
+	for _, r := range code {
 		if !('A' <= r && r <= 'Z' || 'a' <= r && r <= 'z') {
-			return Board{}, fmt.Errorf("invalid CRS code: %s", crs)
+			return "", fmt.Errorf("invalid CRS code %q: it should be three letters, like RHL", code)
 		}
 	}
+	return strings.ToUpper(code), nil
+}
 
-	crs = strings.ToUpper(crs)
+// FetchBoard gets the departure board for the station crs. If to isn't empty,
+// only trains that call at that station are included, which the API works
+// out for us, so trains going further (such as Holyhead trains for Bangor)
+// still appear.
+func (c *Client) FetchBoard(ctx context.Context, crs string, to string) (Board, error) {
+	crs, err := NormaliseCRS(crs)
+	if err != nil {
+		return Board{}, err
+	}
 
-	url := fmt.Sprintf("%s/%s", c.BaseURL, crs)
+	endpoint := fmt.Sprintf("%s/%s", c.BaseURL, crs)
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if to != "" {
+		to, err = NormaliseCRS(to)
+		if err != nil {
+			return Board{}, fmt.Errorf("--to: %w", err)
+		}
+		query := url.Values{}
+		query.Set("filterCrs", to)
+		query.Set("filterType", "to")
+		endpoint += "?" + query.Encode()
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 
 	if err != nil {
 		return Board{}, fmt.Errorf("creating request: %w", err)
