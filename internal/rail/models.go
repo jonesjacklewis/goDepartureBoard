@@ -1,5 +1,7 @@
 package rail
 
+import "fmt"
+
 type xmlns struct {
 	Count int `json:"Count"`
 }
@@ -56,4 +58,8 @@ type Departure struct {
 	Destination string
 	Platform    string
 	Reason      string
+}
+
+func (d Departure) String() string {
+	return fmt.Sprintf("%-5s  %-25s  %-9s  %-9s  %3s", d.Scheduled, d.Destination, d.Expected, d.Platform, d.Reason)
 }

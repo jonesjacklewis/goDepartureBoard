@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"context"
+	"fmt"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -25,15 +27,29 @@ func New(client *rail.Client, crs string) Model {
 }
 
 func (m Model) Init() tea.Cmd {
-	return nil
+	return tea.Batch(m.fetch(), m.tick())
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	// on ctrl+c or q, quit the application
-	if keyMsg, ok := msg.(tea.KeyPressMsg); ok {
-		switch keyMsg.String() {
+
+	switch msg := msg.(type) {
+	case boardMsg:
+		m.departures = msg.departures
+		m.err = nil
+		m.loading = false
+		m.updated = time.Now()
+	case errMsg:
+		m.err = msg.err
+		m.loading = false
+	case tickMsg:
+		return m, tea.Batch(m.fetch(), m.tick())
+	case tea.KeyPressMsg:
+		switch msg.String() {
 		case "q", "ctrl+c":
 			return m, tea.Quit
+		case "r":
+			m.loading = true
+			return m, m.fetch()
 		}
 	}
 
@@ -41,5 +57,45 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
-	return tea.NewView("Hello World")
+
+	if m.loading {
+		return tea.NewView("Loading...")
+	}
+
+	if m.err != nil {
+		return tea.NewView("Error: " + m.err.Error())
+	}
+
+	if len(m.departures) == 0 {
+		return tea.NewView("No departures found")
+	}
+
+	view := "== Departures ==\n"
+
+	view += fmt.Sprintf("Updated at: %s\n\n", m.updated.Format("15:04:05"))
+	view += "\n"
+
+	view += fmt.Sprintf("Station: %s\n\n", m.crs)
+
+	view += fmt.Sprintf("%-5s  %-25s  %-9s  %-9s  %3s", "Sched", "Dest", "Expct", "Pltfrm", "Rsn") + "\n"
+
+	for _, d := range m.departures {
+		view += d.String() + "\n"
+	}
+
+	return tea.NewView(view)
+}
+
+func (m Model) fetch() tea.Cmd {
+	return func() tea.Msg {
+		departures, err := m.client.FetchBoard(context.Background(), m.crs)
+		if err != nil {
+			return errMsg{err}
+		}
+		return boardMsg{departures}
+	}
+}
+
+func (m Model) tick() tea.Cmd {
+	return tea.Tick(30*time.Second, func(t time.Time) tea.Msg { return tickMsg(t) })
 }
